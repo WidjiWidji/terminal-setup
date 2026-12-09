@@ -1,0 +1,27 @@
+{
+  "_comment": "Merge into Windows Terminal settings.json: add the scheme to \"schemes\" and the profile keys to profiles.defaults (or your WSL profile).",
+  "schemes": [
+    {
+      "name": "Dracula+ Dark",
+      "background": "#1C1C1C", "foreground": "#F8F8F2",
+      "cursorColor": "#F8F8F2", "selectionBackground": "#3B3B3A",
+      "black": "#21222C", "red": "#FF5555", "green": "#50FA7B", "yellow": "#FFCB6B",
+      "blue": "#82AAFF", "purple": "#C792EA", "cyan": "#8BE9FD", "white": "#F8F8F2",
+      "brightBlack": "#545454", "brightRed": "#FF6E6E", "brightGreen": "#69FF94", "brightYellow": "#FFCB6B",
+      "brightBlue": "#D6ACFF", "brightPurple": "#FF92DF", "brightCyan": "#A4FFFF", "brightWhite": "#F8F8F2"
+    }
+  ],
+  "profiles": {
+    "defaults": {
+      "colorScheme": "Dracula+ Dark",
+      "font": { "face": "FiraCode Nerd Font Mono", "size": 14, "cellHeight": 1.15 },
+      "opacity": 88,
+      "useAcrylic": true,
+      "padding": "18, 14",
+      "cursorShape": "bar",
+      "bellStyle": "none",
+      "unfocusedAppearance": { "opacity": 75 }
+    }
+  },
+  "copyOnSelect": true
+}
