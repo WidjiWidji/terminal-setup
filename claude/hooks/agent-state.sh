@@ -85,9 +85,11 @@ if [ -n "$TMUX_PANE" ]; then
   # Option E tint: inactive panes that need you get a state-colored bg; active pane stays plain.
   case "$state" in
     approve|done|working|bg)
-      tint=$(tmux show -gv "@tint_$state" 2>/dev/null); base=$(tmux show -gv @theme_bg 2>/dev/null)
-      if [ -n "$tint" ] && [ -n "$base" ]; then
-        tmux set -p -t "$TMUX_PANE" window-style "fg=#7f7f7c,bg=$tint" \; set -p -t "$TMUX_PANE" window-active-style "fg=#f8f8f2,bg=$base"
+      # active pane uses bg=default (no painted cells) so Ghostty's background-opacity shows
+      # through fully; painted cells stack their opacity on the window's and look near-opaque.
+      tint=$(tmux show -gv "@tint_$state" 2>/dev/null)
+      if [ -n "$tint" ]; then
+        tmux set -p -t "$TMUX_PANE" window-style "fg=#7f7f7c,bg=$tint" \; set -p -t "$TMUX_PANE" window-active-style "fg=#f8f8f2,bg=default"
       fi ;;
     *) tmux set -p -u -t "$TMUX_PANE" window-style \; set -p -u -t "$TMUX_PANE" window-active-style 2>/dev/null ;;
   esac
