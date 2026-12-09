@@ -104,8 +104,10 @@ backup "$HOME/.tmux.conf"; cp tmux/tmux.conf "$HOME/.tmux.conf"; say "tmux confi
 mkdir -p "$HOME/.claude/hooks"; cp claude/hooks/*.sh "$HOME/.claude/hooks/"; chmod +x "$HOME/.claude/hooks/"*.sh
 S="$HOME/.claude/settings.json"; [ -f "$S" ] || echo '{}' > "$S"; backup "$S"
 if have jq; then
-  # our hook events replace same-named events; every other setting is kept
-  jq -s '.[0] * {hooks: ((.[0].hooks // {}) + .[1].hooks)}' "$S" claude/hooks-settings.json > "$S.tmp" && mv "$S.tmp" "$S"
+  # add our hooks to each event (replacing older copies of ours); other hooks and settings are kept
+  jq -s '.[1].hooks as $n | .[0] | .hooks = (reduce ($n | keys[]) as $k (.hooks // {};
+      .[$k] = (((.[$k] // []) | map(select([.hooks[]?.command] | any(test("agent-state.sh")) | not))) + $n[$k])))' \
+    "$S" claude/hooks-settings.json > "$S.tmp" && mv "$S.tmp" "$S"
   say "Claude hooks merged into ~/.claude/settings.json"
 else warn "jq missing; hooks not merged into $S"; fi
 

@@ -4,6 +4,7 @@
 #   done     💬  finished its turn, your move             (Stop, Notification: idle_prompt)
 #   working      busy                                     (UserPromptSubmit, PostToolUse, PreCompact)
 #   (clear)      session ended                            (SessionEnd)
+#   @claude_fg   a foreground Bash command is running     (PreToolUse → PostToolUse; see tmux-bg-scan.sh)
 
 in=$(cat)
 
@@ -18,6 +19,21 @@ done
 case " $pa " in *" --print "*|*" -p "*) exit 0 ;; esac
 ev=$(printf '%s' "$in" | jq -r '.hook_event_name // empty' 2>/dev/null)
 nt=$(printf '%s' "$in" | jq -r '.notification_type // empty' 2>/dev/null)
+tn=$(printf '%s' "$in" | jq -r '.tool_name // empty' 2>/dev/null)
+
+# Foreground-command flag for tmux-bg-scan.sh: a Bash call that isn't run_in_background
+# is "foreground" until it returns; every other live Claude shell counts as background.
+if [ -n "$TMUX_PANE" ]; then
+  case "$ev" in
+    PreToolUse)
+      [ "$tn" = Bash ] && [ "$(printf '%s' "$in" | jq -r '.tool_input.run_in_background // false' 2>/dev/null)" != true ] &&
+        tmux set -p -t "$TMUX_PANE" @claude_fg 1 2>/dev/null
+      exit 0 ;;
+    PostToolUse|PostToolUseFailure) [ "$tn" = Bash ] && tmux set -p -u -t "$TMUX_PANE" @claude_fg 2>/dev/null ;;
+    Stop|SessionEnd|UserPromptSubmit) tmux set -p -u -t "$TMUX_PANE" @claude_fg 2>/dev/null ;;
+  esac
+fi
+[ "$ev" = PreToolUse ] && exit 0
 
 case "$ev" in
   Stop) state=done ;;
