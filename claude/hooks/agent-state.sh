@@ -75,6 +75,11 @@ if [ -n "$TMUX_PANE" ]; then
   prev=$(tmux display -p -t "$TMUX_PANE" '#{@claude}' 2>/dev/null)
   # don't downgrade ✋ to 💬 on the 60s idle reminder
   [ "$state" = done ] && [ "$prev" = approve ] && [ "$ev" = Notification ] && exit 0
+  # idle, but background shells/monitors still running → keep it WORKING (no bell);
+  # tmux-bg-scan.sh re-sends Stop when they finish, which then lands as YOUR TURN + bell
+  if [ "$state" = done ] && [ -n "$(tmux display -p -t "$TMUX_PANE" '#{@claude_bg}' 2>/dev/null)" ]; then
+    state=working; tmux set -p -t "$TMUX_PANE" @claude_bgwork 1
+  else tmux set -p -u -t "$TMUX_PANE" @claude_bgwork 2>/dev/null; fi
   [ "$state" = "$prev" ] && exit 0
   if [ "$state" = clear ]; then tmux set -p -u -t "$TMUX_PANE" @claude
   else tmux set -p -t "$TMUX_PANE" @claude "$state"; fi
