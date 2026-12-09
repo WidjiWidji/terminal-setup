@@ -2,6 +2,7 @@
 # Claude Code hook: track agent state per tmux pane (@claude) + ring bell when it needs you.
 #   approve  ✋  permission prompt / question            (Notification: permission_prompt, ...)
 #   done     💬  finished its turn, your move             (Stop, Notification: idle_prompt)
+#   bg           idle, but background shells/monitors run   (Stop while tmux-bg-scan.sh counts any)
 #   working      busy                                     (UserPromptSubmit, PostToolUse, PreCompact)
 #   (clear)      session ended                            (SessionEnd)
 #   @claude_fg   a foreground Bash command is running     (PreToolUse → PostToolUse; see tmux-bg-scan.sh)
@@ -75,17 +76,15 @@ if [ -n "$TMUX_PANE" ]; then
   prev=$(tmux display -p -t "$TMUX_PANE" '#{@claude}' 2>/dev/null)
   # don't downgrade ✋ to 💬 on the 60s idle reminder
   [ "$state" = done ] && [ "$prev" = approve ] && [ "$ev" = Notification ] && exit 0
-  # idle, but background shells/monitors still running → keep it WORKING (no bell);
-  # tmux-bg-scan.sh re-sends Stop when they finish, which then lands as YOUR TURN + bell
-  if [ "$state" = done ] && [ -n "$(tmux display -p -t "$TMUX_PANE" '#{@claude_bg}' 2>/dev/null)" ]; then
-    state=working; tmux set -p -t "$TMUX_PANE" @claude_bgwork 1
-  else tmux set -p -u -t "$TMUX_PANE" @claude_bgwork 2>/dev/null; fi
+  # idle, but background shells/monitors still running → BACKGROUND (you can prompt; no bell).
+  # tmux-bg-scan.sh re-sends Stop when they finish, which then lands as YOUR TURN + bell.
+  [ "$state" = done ] && [ -n "$(tmux display -p -t "$TMUX_PANE" '#{@claude_bg}' 2>/dev/null)" ] && state=bg
   [ "$state" = "$prev" ] && exit 0
   if [ "$state" = clear ]; then tmux set -p -u -t "$TMUX_PANE" @claude
   else tmux set -p -t "$TMUX_PANE" @claude "$state"; fi
   # Option E tint: inactive panes that need you get a state-colored bg; active pane stays plain.
   case "$state" in
-    approve|done|working)
+    approve|done|working|bg)
       tint=$(tmux show -gv "@tint_$state" 2>/dev/null); base=$(tmux show -gv @theme_bg 2>/dev/null)
       if [ -n "$tint" ] && [ -n "$base" ]; then
         tmux set -p -t "$TMUX_PANE" window-style "fg=#7f7f7c,bg=$tint" \; set -p -t "$TMUX_PANE" window-active-style "fg=#f8f8f2,bg=$base"
