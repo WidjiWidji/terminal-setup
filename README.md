@@ -5,7 +5,7 @@ There's no machine-specific data or conversation history in here.
 
 | Path | What it is |
 |---|---|
-| `ghostty/config.ghostty` | Dracula+ (#1c1c1c), 0.88 opacity + blur, padding, FiraCode Nerd Font, no bell effects, split keybinds |
+| `ghostty/config.ghostty` | Dracula+ (#1c1c1c), 0.80 opacity + blur, padding, FiraCode Nerd Font, no bell effects, split keybinds |
 | `tmux/tmux.conf` | Top status bar, per-pane state bars (red NEEDS APPROVAL, gold YOUR TURN, green WORKING), faint tint on inactive panes, emoji tab titles (🔐 🔔 ⏳), vi copy mode, OSC52 clipboard |
 | `claude/hooks/agent-state.sh` | Claude Code hook that sets each pane's state. Also handles background ("fleet") sessions that have no `TMUX_PANE` |
 | `claude/hooks/tmux-agent-count.sh`, `tmux-next-waiting.sh` | Status-bar agent counts; `prefix j` jumps to the next agent that needs you |

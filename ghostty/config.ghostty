@@ -9,7 +9,7 @@ font-size = 14
 adjust-cell-height = 15%
 window-colorspace = display-p3
 
-background-opacity = 0.88
+background-opacity = 0.80
 background-blur = 20
 # Keep tmux-tinted panes (explicit bg colors) transparent too
 background-opacity-cells = true
