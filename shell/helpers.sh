@@ -13,3 +13,10 @@ dsk-sync() { [ -n "$REMOTE_HOST" ] && scp ~/.tmux.conf "$REMOTE_HOST":~/.tmux.co
 loc() { tmux -u new -A -s "${1:-local}"; }
 # New git worktree + branch, then start Claude in it.
 wt() { local d="../$(basename "$PWD")-$1"; git worktree add "$d" -b "$1" 2>/dev/null || git worktree add "$d" "$1"; cd "$d" && claude; }
+
+# On a host you ssh'd into: onward ssh hops would forward TERM=xterm-ghostty, which most
+# other machines don't know ("'xterm-ghostty': unknown terminal type", no colors).
+# Send xterm-256color instead. (Locally, Ghostty's own ssh integration handles this.)
+if [ -n "$SSH_CONNECTION" ]; then
+  ssh() { if [ "$TERM" = xterm-ghostty ]; then TERM=xterm-256color command ssh "$@"; else command ssh "$@"; fi; }
+fi
