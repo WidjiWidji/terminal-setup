@@ -8,7 +8,7 @@ panes=$(tmux list-panes -a -F '#{pane_id} #{pane_pid} #{?@claude_fg,1,0} #{@clau
 ps -A -o pid= -o ppid= -o args= 2>/dev/null | awk -v panes="$panes" '
   BEGIN { n = split(panes, L, "\n")
           for (i = 1; i <= n; i++) { split(L[i], f, " "); root[f[2]] = f[1]; fg[f[1]] = f[3]; old[f[1]] = f[4] } }
-  { par[$1] = $2; if ($0 ~ /shell-snapshots\/snapshot-/ && $0 !~ /awk/) sh[$1] = 1 }
+  { par[$1] = $2; if ($3 ~ /(^|\/)(zsh|bash|sh)$/ && $4 == "-c" && $5 == "source" && $6 ~ /shell-snapshots\/snapshot-/) sh[$1] = 1 }
   END {
     for (p in sh) {                       # skip nested shells: only count direct children of claude
       if (par[p] in sh) continue
