@@ -14,9 +14,14 @@ loc() { tmux -u new -A -s "${1:-local}"; }
 # New git worktree + branch, then start Claude in it.
 wt() { local d="../$(basename "$PWD")-$1"; git worktree add "$d" -b "$1" 2>/dev/null || git worktree add "$d" "$1"; cd "$d" && claude; }
 
-# On a host you ssh'd into: onward ssh hops would forward TERM=xterm-ghostty, which most
-# other machines don't know ("'xterm-ghostty': unknown terminal type", no colors).
-# Send xterm-256color instead. (Locally, Ghostty's own ssh integration handles this.)
-if [ -n "$SSH_CONNECTION" ]; then
-  ssh() { if [ "$TERM" = xterm-ghostty ]; then TERM=xterm-256color command ssh "$@"; else command ssh "$@"; fi; }
-fi
+# ssh would forward TERM=xterm-ghostty, which most machines don't know
+# ("'xterm-ghostty': unknown terminal type", no colors, clear fails).
+# In Ghostty: use `ghostty +ssh`, which installs the terminfo or falls back to xterm-256color.
+# Elsewhere (e.g. a hop from a remote host): send xterm-256color.
+ssh() {
+  if [ "$TERM" != xterm-ghostty ]; then command ssh "$@"; return; fi
+  _g="${GHOSTTY_BIN_DIR:+$GHOSTTY_BIN_DIR/ghostty}"
+  [ -x "$_g" ] || _g=$(command -v ghostty 2>/dev/null)
+  [ -x "$_g" ] || _g=/Applications/Ghostty.app/Contents/MacOS/ghostty
+  if [ -x "$_g" ]; then "$_g" +ssh -- "$@"; else TERM=xterm-256color command ssh "$@"; fi
+}
