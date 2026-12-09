@@ -1,6 +1,8 @@
 # Terminal + Claude workflow helpers (zsh/bash). Sourced from ~/.zshrc or ~/.bashrc by install.sh.
 # Set REMOTE_HOST to your ssh alias (in ~/.ssh/config) before sourcing to use `dsk`.
 : "${REMOTE_HOST:=}"
+# drop same-named aliases from older setups, or zsh fails to parse the functions below
+unalias dsk dsk-sync loc wt 2>/dev/null
 
 # Attach to (or create) a tmux session on the remote host, with UTF-8 forced.
 dsk() {
